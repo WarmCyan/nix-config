@@ -11,6 +11,7 @@ let
   portKiwix         = 4080;
   portHedgedoc      = 4090;
   # portEtherCalc     = 5032;
+  portHA            = 8122;
   portCGit          = 5080;
   portWebDavNathan  = 7121;
   portWebDavMum     = 7122;
@@ -33,6 +34,8 @@ in
     # <nixpkgs/nixos/modules/services/hardware/sane_extra_backends/brscan4.nix>
     "${inputs.nixpkgs}/nixos/modules/services/hardware/sane_extra_backends/brscan4.nix"
   ];
+
+  time.timeZone = "America/New_York";
 
   # https://wiki.nixos.org/wiki/Scanners
   hardware.sane = {
@@ -119,6 +122,7 @@ in
         # portFreshRSS
         portTTRSS
         portRSSBridge
+        portHA
         8123  # home-assistant container
         # portMiniflux
         # 4080 # kiwix
@@ -468,6 +472,17 @@ in
           recommendedProxySettings = true;
         };
       };
+      "home-assistant" = {
+        listen = [{ port = portHA; addr="192.168.130.2"; }];
+        locations."/" = {
+          proxyPass = "http://192.168.1.3:8123";
+          recommendedProxySettings = true;
+          extraConfig = ''
+            proxy_set_header Upgrade $http_upgrade;
+            proxy_set_header Connection "upgrade";
+          '';
+        };
+      };
       "service-index" = {
         listen = [{ port = 80; addr = "192.168.130.2"; }];
         locations."/" = {
@@ -522,6 +537,7 @@ in
         <p><a href="http://192.168.130.2:${toString portWebDavSis}">Jackie's files (${toString portWebDavSis})</a> - rclone webdav storage folder</p>
         <p><a href="http://192.168.130.2:${toString portWebDavMum}">Mum's files (${toString portWebDavMum})</a> - rclone webdav storage folder</p>
         <p><a href="http://192.168.130.2:${toString portWebDavShared}">Shared files (${toString portWebDavShared})</a> - rclone webdav storage folder</p>
+        <p><a href="http://192.168.130.2:${toString portHA}">Home assistant (${toString portHA})</a> - Smart home stuff</p>
         <p><a href="http://192.168.130.2:${toString portInternalWC}">Internal warmcyan.eco (${toString portInternalWC})</a> - local version of warmcyan.eco for testing</p>
       </body>
     </html>
